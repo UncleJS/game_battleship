@@ -1,12 +1,25 @@
+![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)
+![Container: Podman](https://img.shields.io/badge/Container-Podman-892ca0?logo=podman)
+![Shell: Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)
+
 # Scripts
 
 Container management scripts for the Battleship game. All scripts use Podman rootless.
 
 Run from anywhere — paths are resolved relative to the script location.
 
-## Scripts
+## Table of Contents
 
-### install.sh
+- [install.sh](#installsh)
+- [start.sh](#startsh)
+- [stop.sh](#stopsh)
+- [restart.sh](#restartsh)
+- [rebuild.sh](#rebuildsh)
+- [teardown.sh](#teardownsh)
+- [Quick Reference](#quick-reference)
+- [License](#license)
+
+## install.sh
 
 Build the container image from `Containerfile.dev`.
 
@@ -19,7 +32,9 @@ Build the container image from `Containerfile.dev`.
 | `--no-cache` | Build from scratch, ignoring layer cache |
 | `-h, --help` | Show help |
 
-### start.sh
+[Back to Table of Contents](#table-of-contents)
+
+## start.sh
 
 Start the container. Exits cleanly if already running.
 
@@ -36,7 +51,9 @@ Start the container. Exits cleanly if already running.
 
 Requires the image to exist — run `install.sh` first.
 
-### stop.sh
+[Back to Table of Contents](#table-of-contents)
+
+## stop.sh
 
 Stop and remove the container.
 
@@ -49,7 +66,9 @@ Stop and remove the container.
 | `-t, --timeout SEC` | Seconds to wait before killing (default: 10) |
 | `-h, --help` | Show help |
 
-### restart.sh
+[Back to Table of Contents](#table-of-contents)
+
+## restart.sh
 
 Stop then start. All `start.sh` options are passed through.
 
@@ -63,7 +82,9 @@ Stop then start. All `start.sh` options are passed through.
 | `-f, --foreground` | Run attached |
 | `-h, --help` | Show help |
 
-### rebuild.sh
+[Back to Table of Contents](#table-of-contents)
+
+## rebuild.sh
 
 Stop, rebuild image, start. Combines `install.sh` + `restart.sh`.
 
@@ -78,7 +99,9 @@ Stop, rebuild image, start. Combines `install.sh` + `restart.sh`.
 | `-f, --foreground` | Run attached |
 | `-h, --help` | Show help |
 
-### teardown.sh
+[Back to Table of Contents](#table-of-contents)
+
+## teardown.sh
 
 Full cleanup — stop container, remove container, remove image.
 
@@ -90,6 +113,8 @@ Full cleanup — stop container, remove container, remove image.
 |---|---|
 | `--keep-image` | Remove container but keep the image |
 | `-h, --help` | Show help |
+
+[Back to Table of Contents](#table-of-contents)
 
 ## Quick Reference
 
@@ -116,3 +141,11 @@ Full cleanup — stop container, remove container, remove image.
 # Remove everything (container + image)
 ./scripts/teardown.sh
 ```
+
+[Back to Table of Contents](#table-of-contents)
+
+## License
+
+This work is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](../LICENSE.md).
+
+[![CC BY-NC-SA 4.0](https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc-sa/4.0/)

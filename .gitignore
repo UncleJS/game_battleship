@@ -1,3 +1,16 @@
 node_modules/
-.env
 *.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Credentials / secrets
+*.pem
+*.key
+*.cert
+*.p12
+credentials.json
+secrets.json
+*.secret
