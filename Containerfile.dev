@@ -1,0 +1,12 @@
+FROM oven/bun:latest
+
+WORKDIR /app
+
+COPY package.json bun.lock* ./
+RUN bun install --frozen-lockfile 2>/dev/null || true
+
+COPY . .
+
+EXPOSE 6543
+
+CMD ["bun", "run", "server.ts"]

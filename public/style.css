@@ -1,0 +1,262 @@
+@keyframes flicker {
+  0%   { opacity: 0.97; }
+  5%   { opacity: 0.95; }
+  10%  { opacity: 0.98; }
+  15%  { opacity: 0.96; }
+  20%  { opacity: 0.99; }
+  100% { opacity: 0.97; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33; }
+  50%      { text-shadow: 0 0 20px #33ff33, 0 0 40px #33ff33, 0 0 60px #00cc00; }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0a0a0a;
+  color: #33ff33;
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  animation: flicker 0.15s infinite;
+}
+
+#crt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+#screen {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+  position: relative;
+}
+
+#title {
+  text-align: center;
+  font-size: 42px;
+  letter-spacing: 8px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33, 0 0 40px #00cc00;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.phase {
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.blink {
+  animation: blink 1s step-end infinite;
+}
+
+.large {
+  font-size: 36px;
+  letter-spacing: 4px;
+  text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33;
+}
+
+p {
+  margin: 8px 0;
+  text-shadow: 0 0 5px #33ff33;
+}
+
+/* GRID */
+.grid {
+  display: inline-grid;
+  grid-template-columns: 30px repeat(10, 36px);
+  grid-template-rows: 30px repeat(10, 36px);
+  gap: 1px;
+  margin: 10px auto;
+}
+
+.grid-label {
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 8px #33ff33;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.grid-wrapper {
+  display: inline-block;
+  margin: 0 20px;
+  vertical-align: top;
+}
+
+#battle-grids {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.cell {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #1a5c1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background 0.1s;
+  cursor: default;
+}
+
+.header-cell {
+  width: 36px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #00cc00;
+}
+
+.corner-cell {
+  width: 30px;
+  height: 30px;
+}
+
+.row-header {
+  width: 30px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #00cc00;
+}
+
+.clickable .cell {
+  cursor: crosshair;
+}
+
+.clickable .cell:hover {
+  background: rgba(51, 255, 51, 0.15);
+}
+
+/* Cell states */
+.cell.ship {
+  background: #1a5c1a;
+  border-color: #33ff33;
+}
+
+.cell.hit {
+  background: #33ff33;
+  color: #0a0a0a;
+  font-weight: bold;
+  text-shadow: none;
+  box-shadow: 0 0 8px #33ff33, 0 0 16px #00cc00;
+}
+
+.cell.miss {
+  background: #0a0a0a;
+  color: #1a5c1a;
+}
+
+.cell.sunk {
+  background: #33ff33;
+  color: #0a0a0a;
+  font-weight: bold;
+  text-shadow: none;
+  box-shadow: 0 0 12px #33ff33, 0 0 24px #00cc00;
+  animation: blink 0.5s step-end 3;
+}
+
+.cell.preview {
+  background: rgba(51, 255, 51, 0.25);
+  border-color: #33ff33;
+}
+
+.cell.preview-invalid {
+  background: rgba(255, 50, 50, 0.3);
+  border-color: #993333;
+}
+
+/* Buttons */
+.btn {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  color: #33ff33;
+  background: transparent;
+  border: 2px solid #33ff33;
+  padding: 8px 30px;
+  margin: 10px 5px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  text-shadow: 0 0 5px #33ff33;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  background: #33ff33;
+  color: #0a0a0a;
+  text-shadow: none;
+  box-shadow: 0 0 15px #33ff33;
+}
+
+/* Ship list */
+#ship-list {
+  margin: 10px auto;
+  display: inline-block;
+  text-align: left;
+}
+
+#ship-list .ship-entry {
+  padding: 2px 0;
+  font-size: 16px;
+}
+
+#ship-list .ship-entry.placed {
+  color: #00cc00;
+  text-decoration: line-through;
+}
+
+#placement-info {
+  margin-bottom: 5px;
+}
+
+#turn-indicator {
+  font-size: 24px;
+  letter-spacing: 3px;
+  margin-top: 10px;
+}
+
+#turn-indicator.your-turn {
+  color: #33ff33;
+  text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33;
+}
+
+#turn-indicator.waiting-turn {
+  color: #1a5c1a;
+}

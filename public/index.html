@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BATTLESHIP — TACTICAL NAVAL COMBAT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="crt-overlay"></div>
+
+  <div id="screen">
+    <h1 id="title">⬡ BATTLESHIP ⬡</h1>
+
+    <!-- LOBBY -->
+    <div id="lobby" class="phase">
+      <p id="lobby-msg" class="blink">ESTABLISHING CONNECTION...</p>
+    </div>
+
+    <!-- SHIP PLACEMENT -->
+    <div id="placement" class="phase hidden">
+      <p id="placement-msg">PLACE YOUR FLEET</p>
+      <div id="placement-info">
+        <p>CLICK GRID TO PLACE — [R] TO ROTATE</p>
+        <p id="current-ship"></p>
+        <p id="ship-direction">DIRECTION: HORIZONTAL</p>
+      </div>
+      <div id="placement-grid-container">
+        <div class="grid-label">YOUR WATERS</div>
+        <div id="placement-grid" class="grid"></div>
+      </div>
+      <div id="ship-list"></div>
+      <button id="confirm-btn" class="btn hidden" onclick="confirmShips()">DEPLOY FLEET</button>
+      <button id="reset-btn" class="btn" onclick="resetPlacement()">RESET</button>
+    </div>
+
+    <!-- BATTLE -->
+    <div id="battle" class="phase hidden">
+      <p id="battle-msg">ENGAGE THE ENEMY</p>
+      <div id="battle-grids">
+        <div class="grid-wrapper">
+          <div class="grid-label">YOUR WATERS</div>
+          <div id="my-grid" class="grid"></div>
+        </div>
+        <div class="grid-wrapper">
+          <div class="grid-label">ENEMY WATERS</div>
+          <div id="enemy-grid" class="grid clickable"></div>
+        </div>
+      </div>
+      <p id="turn-indicator"></p>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameover" class="phase hidden">
+      <p id="gameover-msg" class="large"></p>
+      <button class="btn" onclick="playAgain()">ENGAGE AGAIN</button>
+    </div>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>
