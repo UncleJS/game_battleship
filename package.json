@@ -1,7 +1,11 @@
 {
   "name": "game-battleship",
   "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
   "scripts": {
-    "dev": "bun run --watch server.ts"
+    "start": "bun run server.ts",
+    "dev": "bun run --watch server.ts",
+    "test": "bun test"
   }
 }

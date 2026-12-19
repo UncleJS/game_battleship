@@ -1,63 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 UncleJS -->
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <title>BATTLESHIP — TACTICAL NAVAL COMBAT</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <script src="/theme-init.js"></script>
+  <link rel="preload" href="/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div id="crt-overlay"></div>
+  <div id="crt-overlay" aria-hidden="true"></div>
 
-  <div id="screen">
-    <h1 id="title">⬡ BATTLESHIP ⬡</h1>
+  <main id="screen">
+    <header id="header">
+      <h1 id="title">⬡ BATTLESHIP ⬡</h1>
+      <button id="theme-toggle" class="btn btn-small" type="button" aria-label="Switch to light theme">LIGHT</button>
+    </header>
 
     <!-- LOBBY -->
-    <div id="lobby" class="phase">
+    <section id="lobby" class="phase" aria-live="polite">
+      <p id="lobby-notice"></p>
       <p id="lobby-msg" class="blink">ESTABLISHING CONNECTION...</p>
-    </div>
+    </section>
 
     <!-- SHIP PLACEMENT -->
-    <div id="placement" class="phase hidden">
-      <p id="placement-msg">PLACE YOUR FLEET</p>
+    <section id="placement" class="phase hidden">
+      <p id="placement-msg" role="status" aria-live="polite">PLACE YOUR FLEET</p>
       <div id="placement-info">
-        <p>CLICK GRID TO PLACE — [R] TO ROTATE</p>
+        <p>CLICK GRID TO PLACE — [R] OR ROTATE BUTTON TO ROTATE</p>
         <p id="current-ship"></p>
         <p id="ship-direction">DIRECTION: HORIZONTAL</p>
       </div>
       <div id="placement-grid-container">
         <div class="grid-label">YOUR WATERS</div>
-        <div id="placement-grid" class="grid"></div>
+        <div id="placement-grid" class="grid" role="group" aria-label="Your waters, placement grid"></div>
       </div>
       <div id="ship-list"></div>
-      <button id="confirm-btn" class="btn hidden" onclick="confirmShips()">DEPLOY FLEET</button>
-      <button id="reset-btn" class="btn" onclick="resetPlacement()">RESET</button>
-    </div>
+      <div class="btn-row">
+        <button id="rotate-btn" class="btn" type="button">ROTATE</button>
+        <button id="confirm-btn" class="btn btn-primary hidden" type="button">DEPLOY FLEET</button>
+        <button id="reset-btn" class="btn" type="button">RESET</button>
+      </div>
+    </section>
 
     <!-- BATTLE -->
-    <div id="battle" class="phase hidden">
-      <p id="battle-msg">ENGAGE THE ENEMY</p>
+    <section id="battle" class="phase hidden">
+      <p id="battle-msg" role="status" aria-live="polite">ENGAGE THE ENEMY</p>
       <div id="battle-grids">
         <div class="grid-wrapper">
           <div class="grid-label">YOUR WATERS</div>
-          <div id="my-grid" class="grid"></div>
+          <div id="my-grid" class="grid" role="group" aria-label="Your waters"></div>
         </div>
         <div class="grid-wrapper">
           <div class="grid-label">ENEMY WATERS</div>
-          <div id="enemy-grid" class="grid clickable"></div>
+          <div id="enemy-grid" class="grid clickable" role="group" aria-label="Enemy waters, select a target"></div>
         </div>
       </div>
-      <p id="turn-indicator"></p>
-    </div>
+      <p id="turn-indicator" aria-live="polite"></p>
+    </section>
 
     <!-- GAME OVER -->
-    <div id="gameover" class="phase hidden">
+    <section id="gameover" class="phase hidden" aria-live="polite">
       <p id="gameover-msg" class="large"></p>
-      <button class="btn" onclick="playAgain()">ENGAGE AGAIN</button>
-    </div>
-  </div>
+      <p id="gameover-sub"></p>
+      <button id="play-again-btn" class="btn btn-primary" type="button">ENGAGE AGAIN</button>
+    </section>
+  </main>
+
+  <footer id="site-footer">
+    © 2026 UncleJS — Licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.txt" rel="license noopener noreferrer">AGPL-3.0-or-later</a>
+  </footer>
 
   <script src="/game.js"></script>
 </body>

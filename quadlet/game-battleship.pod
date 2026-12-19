@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+# Template: scripts/install.sh renders @PLACEHOLDERS@ into ~/.config/containers/systemd/
+[Unit]
+Description=Battleship game pod (@NAME@)
+
+[Pod]
+PodName=@NAME@
+PublishPort=@HOST_PORT@:6543
+Label=app=game-battleship
+Label=instance=@NAME@
+
+[Install]
+WantedBy=default.target

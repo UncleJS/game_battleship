@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+# Template: scripts/install.sh renders @PLACEHOLDERS@ into ~/.config/containers/systemd/
+[Unit]
+Description=Battleship game server (@NAME@)
+
+[Container]
+ContainerName=@NAME@
+Image=@IMAGE@
+Pod=@NAME@.pod
+Environment=PORT=6543
+Label=app=game-battleship
+Label=instance=@NAME@
+HealthCmd=wget -q -O /dev/null http://127.0.0.1:6543/
+HealthInterval=30s
+HealthTimeout=3s
+HealthStartPeriod=5s
+HealthRetries=3
+HealthOnFailure=kill
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
