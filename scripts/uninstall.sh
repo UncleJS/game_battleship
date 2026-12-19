@@ -47,6 +47,10 @@ log "Removing image ${IMAGE}"
 podman rmi -f "$IMAGE" >/dev/null 2>&1 || true
 # Only touch dangling layers carrying our label (never a system-wide prune).
 podman image prune -f --filter "label=${INSTANCE_LABEL}" >/dev/null 2>&1 || true
+# Intermediate build layers carry the label too but are not "dangling", so prune
+# misses them: remove every image (including intermediates) with our instance label.
+mapfile -t layers < <(podman images -a --filter "label=${INSTANCE_LABEL}" -q 2>/dev/null | sort -u)
+[[ ${#layers[@]} -eq 0 ]] || podman rmi -f "${layers[@]}" >/dev/null 2>&1 || true
 # Intermediate layers are removed with the image above. No cache mounts are used,
 # so there is no repo-specific build cache; never run a system-wide cache prune.
 
@@ -87,6 +91,7 @@ add "containers" "$(podman ps -a --format '{{.Names}}' | grep -Fx "$NAME" || tru
 add "containers(label)" "$(podman ps -a --filter "label=${INSTANCE_LABEL}" --format '{{.Names}}' || true)"
 add "pods" "$(podman pod ls --format '{{.Name}}' | grep -Fx "$NAME" || true)"
 add "images" "$(podman images --format '{{.Repository}}:{{.Tag}}' | grep -F "localhost/${NAME}:" || true)"
+add "image layers" "$(podman images -a --filter "label=${INSTANCE_LABEL}" -q | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
 add "networks" "$(podman network ls --format '{{.Name}}' | grep -Fx "$NAME" || true)"
 add "secrets" "$(podman secret ls --format '{{.Name}}' | grep -Fx "$NAME" || true)"
 if [[ "$PURGE" -eq 1 ]]; then
