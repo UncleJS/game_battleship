@@ -1,120 +1,165 @@
-![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)
-![Container: Podman](https://img.shields.io/badge/Container-Podman-892ca0?logo=podman)
-![Shell: Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)
-
 # Scripts
 
-Container management scripts for the Battleship game. All scripts use Podman rootless.
-
-Run from anywhere — paths are resolved relative to the script location.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](../LICENSE)
+[![Container: Podman](https://img.shields.io/badge/Container-Podman-892ca0?logo=podman)](https://podman.io)
+[![Shell: Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
 
 ## Table of Contents
 
+- [Overview](#overview)
+- [Environment](#environment)
+- [common.sh](#commonsh)
 - [install.sh](#installsh)
+- [build.sh](#buildsh)
 - [start.sh](#startsh)
 - [stop.sh](#stopsh)
 - [restart.sh](#restartsh)
-- [rebuild.sh](#rebuildsh)
-- [teardown.sh](#teardownsh)
+- [uninstall.sh](#uninstallsh)
+- [test.sh](#testsh)
 - [Quick Reference](#quick-reference)
 - [License](#license)
 
+## Overview
+
+Lifecycle scripts for the Battleship game. They use rootless Podman and Quadlet, and only call `podman` and `systemctl --user`. Every script supports `-h`/`--help`, resolves paths from its own location (run them from anywhere) and is safe to re-run.
+
+Prerequisites: rootless `podman` and a systemd user session.
+
+The Quadlet templates in `quadlet/` (`game-battleship.pod`, `game-battleship.container`) are rendered by `install.sh` into `~/.config/containers/systemd/`. Quadlet then generates two user services:
+
+- `game-battleship-pod.service` (the pod, publishes the host port)
+- `game-battleship.service` (the container)
+
+[↑ Back to TOC](#table-of-contents)
+
+## Environment
+
+These variables work with every script:
+
+| Variable | Default | Description |
+|---|---|---|
+| `JOB` | empty | Slug (`[a-z0-9-]+`). Names become `game-battleship-job-<slug>` (pod, image, units, services) |
+| `PORT_OFFSET` | `0` | Host port = `6543` + offset |
+| `HOST_PORT` | `6543` + `PORT_OFFSET` | Explicit host port; overrides the offset |
+
+With `JOB=<slug>` the services are `game-battleship-job-<slug>-pod.service` and `game-battleship-job-<slug>.service`.
+
+[↑ Back to TOC](#table-of-contents)
+
+## common.sh
+
+Not run directly. It is sourced by the other scripts and holds the shared names (app name, label `app=game-battleship`, image `localhost/game-battleship:latest`, base image `docker.io/oven/bun:1.5-alpine`, ports, service names, Quadlet directory) plus helpers: `log`, `warn`, `die`, `require_podman` (rootless check) and `require_systemd_user`. It also applies the `JOB`, `PORT_OFFSET` and `HOST_PORT` variables.
+
+[↑ Back to TOC](#table-of-contents)
+
 ## install.sh
 
-Build the container image from `Containerfile.dev`.
+Check prerequisites, build the image, render the Quadlet templates from `quadlet/` into `~/.config/containers/systemd/` and run `systemctl --user daemon-reload`. Does not start the service.
 
-```
-./scripts/install.sh [OPTIONS]
+```bash
+./scripts/install.sh [--no-cache] [--skip-build]
 ```
 
 | Option | Description |
 |---|---|
-| `--no-cache` | Build from scratch, ignoring layer cache |
+| `--no-cache` | Build without the layer cache |
+| `--skip-build` | Do not build the image |
 | `-h, --help` | Show help |
 
-[Back to Table of Contents](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
+
+## build.sh
+
+Build the container image (`localhost/game-battleship:latest`) with rootless Podman.
+
+```bash
+./scripts/build.sh [--no-cache]
+```
+
+| Option | Description |
+|---|---|
+| `--no-cache` | Build without the layer cache |
+| `-h, --help` | Show help |
+
+[↑ Back to TOC](#table-of-contents)
 
 ## start.sh
 
-Start the container. Exits cleanly if already running.
+Start `game-battleship-pod.service`, wait for the port to answer and print the URL. Requires `install.sh` to have run.
 
-```
-./scripts/start.sh [OPTIONS]
+```bash
+./scripts/start.sh [-w SEC]
 ```
 
 | Option | Description |
 |---|---|
-| `-p, --port PORT` | Host port to bind (default: 6543, or `PORT` from `.env`) |
-| `-d, --detach` | Run in background (default) |
-| `-f, --foreground` | Run attached — logs stream to terminal. Ctrl+C stops the container |
+| `-w, --wait SEC` | Seconds to wait for the app to answer (default: 20) |
 | `-h, --help` | Show help |
 
-Requires the image to exist — run `install.sh` first.
-
-[Back to Table of Contents](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
 ## stop.sh
 
-Stop and remove the container.
+Stop `game-battleship.service` and `game-battleship-pod.service`. Safe to run when already stopped or not installed.
 
-```
-./scripts/stop.sh [OPTIONS]
+```bash
+./scripts/stop.sh
 ```
 
 | Option | Description |
 |---|---|
-| `-t, --timeout SEC` | Seconds to wait before killing (default: 10) |
 | `-h, --help` | Show help |
 
-[Back to Table of Contents](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
 ## restart.sh
 
-Stop then start. All `start.sh` options are passed through.
+Stop, then start the service.
 
-```
-./scripts/restart.sh [OPTIONS]
-```
-
-| Option | Description |
-|---|---|
-| `-p, --port PORT` | Host port to bind |
-| `-f, --foreground` | Run attached |
-| `-h, --help` | Show help |
-
-[Back to Table of Contents](#table-of-contents)
-
-## rebuild.sh
-
-Stop, rebuild image, start. Combines `install.sh` + `restart.sh`.
-
-```
-./scripts/rebuild.sh [OPTIONS]
+```bash
+./scripts/restart.sh [--rebuild] [--no-cache]
 ```
 
 | Option | Description |
 |---|---|
-| `--no-cache` | Build without layer cache |
-| `-p, --port PORT` | Host port to bind |
-| `-f, --foreground` | Run attached |
+| `--rebuild` | Rebuild the image before stopping (a failed build leaves the running service untouched) and re-render the units |
+| `--no-cache` | With `--rebuild`: build without the layer cache |
 | `-h, --help` | Show help |
 
-[Back to Table of Contents](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
-## teardown.sh
+## uninstall.sh
 
-Full cleanup — stop container, remove container, remove image.
+Stop the services and remove the pod, containers, the built image, dangling layers, build cache and the pulled base image (unless another container still uses it). By default it keeps volumes and Quadlet units, and says so. It checks for leftovers at the end and exits non-zero if any remain.
 
-```
-./scripts/teardown.sh [OPTIONS]
+```bash
+./scripts/uninstall.sh [--purge] [--remove-quadlets]
 ```
 
 | Option | Description |
 |---|---|
-| `--keep-image` | Remove container but keep the image |
+| `--purge` | Also remove labelled/named volumes (none are used today) |
+| `--remove-quadlets` | Also remove the rendered units from `~/.config/containers/systemd/` and run `daemon-reload` |
 | `-h, --help` | Show help |
 
-[Back to Table of Contents](#table-of-contents)
+`--purge --remove-quadlets` leaves nothing of the pod behind.
+
+[↑ Back to TOC](#table-of-contents)
+
+## test.sh
+
+Run `bun test` in a one-off container (`podman run --rm localhost/game-battleship:latest`). Builds the image first if it does not exist.
+
+```bash
+./scripts/test.sh [--rebuild]
+```
+
+| Option | Description |
+|---|---|
+| `--rebuild` | Always rebuild the image first |
+| `-h, --help` | Show help |
+
+[↑ Back to TOC](#table-of-contents)
 
 ## Quick Reference
 
@@ -124,28 +169,38 @@ Full cleanup — stop container, remove container, remove image.
 ./scripts/start.sh
 
 # After code changes
-./scripts/rebuild.sh
+./scripts/restart.sh --rebuild
 
 # Run on a different port
-./scripts/start.sh -p 8080
+HOST_PORT=8080 ./scripts/install.sh
+./scripts/restart.sh
 
-# Watch logs in terminal
-./scripts/restart.sh -f
+# Parallel instance on its own pod and port
+JOB=test1 PORT_OFFSET=10 ./scripts/install.sh
+JOB=test1 PORT_OFFSET=10 ./scripts/start.sh
 
-# Clean rebuild (no cache)
-./scripts/rebuild.sh --no-cache
+# Run tests
+./scripts/test.sh
 
-# Shut everything down
+# Service status and logs
+systemctl --user status game-battleship-pod.service game-battleship.service
+journalctl --user -u game-battleship.service -f
+
+# Stop
 ./scripts/stop.sh
 
-# Remove everything (container + image)
-./scripts/teardown.sh
+# Remove everything
+./scripts/uninstall.sh --purge --remove-quadlets
 ```
 
-[Back to Table of Contents](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
 ## License
 
-This work is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](../LICENSE.md).
+Copyright (C) 2026 UncleJS. This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](../LICENSE).
 
-[![CC BY-NC-SA 4.0](https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[↑ Back to TOC](#table-of-contents)
+
+---
+
+© 2026 UncleJS — Licensed under [AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.txt)
